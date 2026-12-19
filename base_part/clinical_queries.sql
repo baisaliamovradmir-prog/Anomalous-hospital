@@ -1,4 +1,6 @@
 
+-- 1. Частые диагнозы.
+-- Показывает десять диагнозов с наибольшим числом визитов за ноябрь 2026 года. По каждому диагнозу считает визиты и уникальных пациентов.
 WITH diagnosis_totals AS (
     SELECT d.icd_code,
            d.name,
@@ -20,6 +22,8 @@ ORDER BY visits DESC, patients DESC, icd_code
 LIMIT 10;
 
 
+-- 2. История визитов пациента.
+-- По номеру медкарты показывает даты последних визитов, ФИО врачей, диагнозы и записи в карте.
 SELECT a.scheduled_on AS "Дата визита",
        doc.full_name AS "Врач",
        d.icd_code AS "Код МКБ",
@@ -35,6 +39,8 @@ ORDER BY a.scheduled_on DESC, a.scheduled_at DESC, v.visit_id DESC
 LIMIT 10;
 
 
+-- 3. Назначения лекарств.
+-- По номеру медкарты показывает, какие препараты назначали на визитах, в какой дозе, как часто и на какой срок.
 SELECT a.scheduled_on AS "Дата визита",
        dx.name AS "Диагноз по визиту",
        d.name AS "Препарат",
@@ -53,6 +59,8 @@ ORDER BY a.scheduled_on DESC, a.scheduled_at DESC, p.prescription_id DESC
 LIMIT 10;
 
 
+-- 4. Направления на анализы.
+-- По номеру медкарты показывает, когда анализы назначили и выполнили, в каком они статусе и какие результаты внесли в базу.
 SELECT l.test_name AS "Анализ",
        l.ordered_on AS "Дата направления",
        l.performed_on AS "Дата выполнения",
@@ -66,6 +74,8 @@ ORDER BY l.ordered_on DESC, l.lab_order_id DESC
 LIMIT 10;
 
 
+-- 5. Открытые больничные.
+-- Показывает десять самых давно открытых больничных на 5 декабря 2026 года и число дней с открытия каждого из них.
 SELECT s.leave_number AS "Номер больничного",
        m.card_number AS "Медкарта",
        d.icd_code AS "Код МКБ по визиту",

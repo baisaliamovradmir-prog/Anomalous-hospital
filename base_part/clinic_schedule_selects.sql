@@ -1,4 +1,5 @@
--- 1. Расписание врача на неделю и число запланированных записей на каждый день.
+-- 1. Расписание врача на неделю.
+-- Показывает дату, время и кабинет каждой запланированной записи. Оконная функция COUNT добавляет к каждой записи общее число записей врача за этот день.
 SELECT
     appointment.scheduled_on,
     appointment.scheduled_at,
@@ -16,7 +17,8 @@ WHERE appointment.doctor_id = 1
   AND appointment.status = 'Запланирован'
 ORDER BY appointment.scheduled_on, appointment.scheduled_at;
 
--- 2. Врачи с числом визитов выше среднего за ноябрь 2026 года.
+-- 2. Врачи с нагрузкой выше средней.
+-- Считает визиты за ноябрь и показывает врачей, у которых визитов больше среднего. Среднее считается по врачам, у которых был хотя бы один визит.
 -- В среднее входят только врачи, у которых был хотя бы один визит.
 WITH visit_counts AS (
     SELECT appointment.doctor_id, COUNT(*) visit_count
@@ -38,7 +40,8 @@ JOIN public.doctor ON doctor.doctor_id = visit_counts.doctor_id
 WHERE visit_counts.visit_count > (SELECT average_visits FROM average_load)
 ORDER BY visit_counts.visit_count DESC, doctor.full_name, doctor.doctor_id;
 
--- 3. Доля неявок по дням недели за ноябрь 2026 года.
+-- 3. Доля неявок по дням недели.
+-- Считает завершённые приёмы и неявки за ноябрь. Доля показывает, сколько неявок пришлось на общее число завершённых приёмов и неявок.
 -- День недели: 1 — понедельник, 7 — воскресенье.
 SELECT
     EXTRACT(ISODOW FROM appointment.scheduled_on) day_of_week,
@@ -55,7 +58,8 @@ WHERE appointment.scheduled_on >= DATE '2026-11-01'
 GROUP BY EXTRACT(ISODOW FROM appointment.scheduled_on)
 ORDER BY no_show_percent DESC, day_of_week;
 
--- 4. Завершённые приёмы по кабинетам за ноябрь 2026 года.
+-- 4. Использование кабинетов.
+-- Для каждого кабинета показывает число завершённых приёмов за ноябрь и число дней, когда состоялся хотя бы один приём. В результате также есть кабинеты без завершённых приёмов.
 SELECT
     office.building,
     office.floor,
@@ -71,7 +75,8 @@ LEFT JOIN public.appointment
 GROUP BY office.office_id, office.building, office.floor, office.room_number
 ORDER BY office.building, completed_count DESC, office.floor, office.room_number;
 
--- 5. Врачи выбранной специальности без запланированных записей на дату.
+-- 5. Врачи без записей на выбранный день.
+-- Через NOT EXISTS находит врачей нужной специальности без запланированных записей на указанную дату и выводит закреплённые за ними кабинеты.
 SELECT
     doctor.full_name,
     specialty.name specialty_name,
