@@ -1,5 +1,4 @@
 -- 1. Расписание врача на неделю и число запланированных записей на каждый день.
--- Для другого расписания поменяй номер врача и обе даты.
 SELECT
     appointment.scheduled_on,
     appointment.scheduled_at,
@@ -40,7 +39,7 @@ WHERE visit_counts.visit_count > (SELECT average_visits FROM average_load)
 ORDER BY visit_counts.visit_count DESC, doctor.full_name, doctor.doctor_id;
 
 -- 3. Доля неявок по дням недели за ноябрь 2026 года.
--- День недели: 1 — понедельник, 7 — воскресенье. Отмены исключены из подсчёта.
+-- День недели: 1 — понедельник, 7 — воскресенье.
 SELECT
     EXTRACT(ISODOW FROM appointment.scheduled_on) day_of_week,
     COUNT(*) FILTER (WHERE appointment.status = 'Завершён') completed_count,
@@ -57,7 +56,6 @@ GROUP BY EXTRACT(ISODOW FROM appointment.scheduled_on)
 ORDER BY no_show_percent DESC, day_of_week;
 
 -- 4. Завершённые приёмы по кабинетам за ноябрь 2026 года.
--- LEFT JOIN сохраняет в результате кабинеты, где приёмов не было.
 SELECT
     office.building,
     office.floor,
@@ -74,8 +72,6 @@ GROUP BY office.office_id, office.building, office.floor, office.room_number
 ORDER BY office.building, completed_count DESC, office.floor, office.room_number;
 
 -- 5. Врачи выбранной специальности без запланированных записей на дату.
--- Каждая строка показывает врача и один закреплённый за ним кабинет.
--- Для другого примера поменяй номер специальности и дату в подзапросе.
 SELECT
     doctor.full_name,
     specialty.name specialty_name,
